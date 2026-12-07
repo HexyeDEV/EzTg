@@ -13,6 +13,8 @@ class WriteAccessAllowed(TelegramObject):
         Optional. Name of the Web App, if the access was granted when the Web App was launched from a link.
     from_attachment_menu: `bool`
         Optional. True, if the access was granted when the bot was added to the attachment or side menu.
+    inviter: `User`
+        Optional. User that invited the bot, if the access was granted that way.
     """
 
     def __init__(self, data):

@@ -27,6 +27,48 @@ class Chat(TelegramObject):
         Optional. True, if the supergroup chat is a forum (has topics enabled).
     is_direct_messages: `bool`
         Optional. True, if the chat is the direct messages chat of a channel.
+    photo: `ChatPhoto`
+        Optional. Chat photo. Returned only in getChat.
+    active_usernames: `list of str`
+        Optional. Active usernames. Returned only in getChat.
+    emoji_status_custom_emoji_id: `str`
+        Optional. Emoji status custom emoji id. Returned only in getChat.
+    bio: `str`
+        Optional. Bio of the other party in a private chat. Returned only in getChat.
+    has_private_forwards: `bool`
+        Optional. Returned only in getChat.
+    has_restricted_voice_and_video_messages: `bool`
+        Optional. Returned only in getChat.
+    join_to_send_messages: `bool`
+        Optional. Returned only in getChat.
+    join_by_request: `bool`
+        Optional. Returned only in getChat.
+    description: `str`
+        Optional. Description. Returned only in getChat.
+    invite_link: `str`
+        Optional. Primary invite link. Returned only in getChat.
+    pinned_message: `Message`
+        Optional. Most recent pinned message; set by `ChatFullInfo`, `None` on a plain `Chat`.
+    permissions: `ChatPermissions`
+        Optional. Default member permissions. Returned only in getChat.
+    slow_mode_delay: `int`
+        Optional. Returned only in getChat.
+    message_auto_delete_time: `int`
+        Optional. Returned only in getChat.
+    has_aggressive_anti_spam_enabled: `bool`
+        Optional. Returned only in getChat.
+    has_hidden_members: `bool`
+        Optional. Returned only in getChat.
+    has_protected_content: `bool`
+        Optional. Returned only in getChat.
+    sticker_set_name: `str`
+        Optional. Returned only in getChat.
+    can_set_sticker_set: `bool`
+        Optional. Returned only in getChat.
+    linked_chat_id: `int`
+        Optional. Returned only in getChat.
+    location: `ChatLocation`
+        Optional. Returned only in getChat.
     """
 
     def __init__(self, data: dict):
@@ -91,8 +133,14 @@ class ChatFullInfo(Chat):
         Optional. Chat photo.
     active_usernames: `list of str`
         Optional. If non-empty, the list of all active chat usernames; for private chats, supergroups and channels.
-    birthdate, business_intro, business_location, business_opening_hours: `dict`
-        Optional. Business/birthday information of a private chat. Kept as raw dicts.
+    birthdate: `dict`
+        Optional. Birthdate of the other party in a private chat. Raw dict.
+    business_intro: `dict`
+        Optional. Business intro for private chats. Raw dict.
+    business_location: `dict`
+        Optional. Business location for private chats. Raw dict.
+    business_opening_hours: `dict`
+        Optional. Business opening hours for private chats. Raw dict.
     personal_chat: `Chat`
         Optional. For private chats, the personal channel of the user.
     parent_chat: `Chat`
@@ -155,8 +203,14 @@ class ChatFullInfo(Chat):
         Optional. Unique identifier for the linked chat, i.e. the discussion group identifier of a channel and vice versa.
     location: `ChatLocation`
         Optional. For supergroups, the location to which the supergroup is connected.
-    rating, first_profile_audio, unique_gift_colors, paid_message_star_count: 
-        Optional. Newer fields kept as raw values; see the Bot API documentation.
+    rating: `dict`
+        Optional. Rating of the user in a private chat. Raw dict.
+    first_profile_audio: `dict`
+        Optional. The first audio added to the profile of the user. Raw dict.
+    unique_gift_colors: `dict`
+        Optional. The color scheme based on a unique gift that must be used for the chat's name, message replies and link previews. Raw dict.
+    paid_message_star_count: `int`
+        Optional. The number of Telegram Stars a general user has to pay to send a message to the chat.
     """
 
     def __init__(self, data: dict):

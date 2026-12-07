@@ -23,7 +23,7 @@ class Audio(TelegramObject):
         Optional. MIME type of the file as defined by sender.
     file_size: `int`
         Optional. File size.
-    thumb: `PhotoSize`
+    thumbnail: `PhotoSize`
         Optional. Thumbnail of the album cover to which the music file belongs.
     """
 

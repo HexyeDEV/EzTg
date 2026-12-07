@@ -17,7 +17,7 @@ class Animation(TelegramObject):
         Video height as defined by sender.
     duration: `int`
         Duration of the video in seconds as defined by sender.
-    thumb: `PhotoSize`
+    thumbnail: `PhotoSize`
         Optional. Animation thumbnail as defined by sender.
     file_name: `str`
         Optional. Original animation filename as defined by sender.

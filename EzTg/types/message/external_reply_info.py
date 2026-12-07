@@ -70,7 +70,12 @@ class ExternalReplyInfo(TelegramObject):
     poll: `Poll`
         Optional. Message is a native poll, information about the poll.
     venue: `Venue`
-        Optional. Message is a venue, information about the venue."""
+        Optional. Message is a venue, information about the venue.
+    paid_media: `dict`
+        Optional. Message contains paid media; raw `PaidMediaInfo` (no dedicated class yet).
+    checklist: `dict`
+        Optional. Message is a checklist; raw dict (no dedicated class yet).
+    """
     
     def __init__(self, data):
         self.origin = MessageOrigin(data["origin"])

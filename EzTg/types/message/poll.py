@@ -34,6 +34,24 @@ class Poll(TelegramObject):
         Optional. Amount of time in seconds the poll will be active after creation.
     close_date: `int`
         Optional. Point in time (Unix timestamp) when the poll will be automatically closed.
+    question_entities: `list of MessageEntity`
+        Optional. Special entities that appear in the question.
+    allows_revoting: `bool`
+        True, if the poll allows to change the chosen answer options.
+    members_only: `bool`
+        True, if only members of the chat can vote.
+    country_codes: `list of str`
+        Optional. Two-letter ISO 3166-1 alpha-2 codes of the countries whose users can vote.
+    correct_option_ids: `list of int`
+        Optional. 0-based identifiers of the correct answer options (quiz polls). `correct_option_id` returns the first one.
+    explanation_media: `dict`
+        Optional. Media attached to the explanation; raw `PollMedia`.
+    description: `str`
+        Optional. Description of the poll.
+    description_entities: `list of MessageEntity`
+        Optional. Special entities that appear in the description.
+    media: `dict`
+        Optional. Media attached to the poll; raw `PollMedia`.
     """
 
     def __init__(self, data):

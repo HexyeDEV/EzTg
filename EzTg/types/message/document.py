@@ -11,7 +11,7 @@ class Document(TelegramObject):
         Unique file identifier.
     file_unique_id: `str`
         Unique file identifier.
-    thumb: `PhotoSize`
+    thumbnail: `PhotoSize`
         Optional. Document thumbnail as defined by sender.
     file_name: `str`
         Optional. Original filename as defined by sender.

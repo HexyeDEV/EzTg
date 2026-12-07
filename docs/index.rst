@@ -12,6 +12,8 @@ Welcome to EzTg's documentation!
 
    modules
    inlinekeyboard
+   types
+   changelog
 
 Quick Start
 ===========
@@ -25,9 +27,9 @@ This is a quick start guide to get you started with EzTg.::
    async def on_message(update):
       message = update.message
       if message.text == "/start":
-         await bot.sendMessage(chat_id=message.chat.id, text="Hello World!")
+         await bot.send_message(chat_id=message.chat.id, text="Hello World!")
 
-   async def main()
+   async def main():
       await bot.start_polling(on_message)
 
    if __name__ == "__main__":
@@ -47,7 +49,7 @@ Here is a little example of using the send method.::
       if message.text == "/start":
          await bot.send("sendMessage", chat_id=message.chat.id, text="Hello World!")
 
-   async def main()
+   async def main():
       await bot.start_polling(on_message)
 
    if __name__ == "__main__":

@@ -21,6 +21,12 @@ class SuccessfulPayment(TelegramObject):
         Telegram payment identifier.
     provider_payment_charge_id: `str`
         Provider payment identifier.
+    subscription_expiration_date: `int`
+        Optional. Expiration date of the subscription, in Unix time; for recurring payments only.
+    is_recurring: `bool`
+        Optional. True, if the payment is a recurring payment for a subscription.
+    is_first_recurring: `bool`
+        Optional. True, if the payment is the first payment for a subscription.
     """
 
     def __init__(self, data):

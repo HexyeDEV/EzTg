@@ -25,7 +25,14 @@ class TokenError(Exception):
 
 
 class TelegramClient:
-    """A class that represents a telegram client."""
+    """A class that represents a telegram client.
+
+    Attributes
+    ----------
+    token: `str`
+        The token of your bot.
+    api: `str`
+        The url template used to reach the Bot API."""
 
     def __init__(self, token):
         """Initialize the client.

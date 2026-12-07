@@ -18,7 +18,7 @@ class Video(TelegramObject):
         Video height as defined by sender.
     duration: `int`
         Duration of the video in seconds as defined by sender.
-    thumb: `PhotoSize`
+    thumbnail: `PhotoSize`
         Optional. Video thumbnail.
     file_name: `str`
         Optional. Original filename as defined by sender.
@@ -26,6 +26,12 @@ class Video(TelegramObject):
         Optional. MIME type of the file as defined by sender.
     file_size: `int`
         Optional. File size.
+    cover: `list of PhotoSize`
+        Optional. Available sizes of the cover of the video in the message.
+    start_timestamp: `int`
+        Optional. Timestamp in seconds from which the video will play in the message.
+    qualities: `list of VideoQuality`
+        Optional. List of available qualities of the video.
     """
 
     def __init__(self, data):

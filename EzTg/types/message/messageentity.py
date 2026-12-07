@@ -19,6 +19,12 @@ class MessageEntity(TelegramObject):
         Optional. For “pre” only, the programming language of the entity text.
     custom_emoji_id: `str`
         Optional. For “custom_emoji” only, unique identifier of the custom emoji.
+    length: `int`
+        Length of the entity in UTF-16 code units.
+    unix_time: `int`
+        Optional. For `date_time` entities, the Unix time associated with the entity.
+    date_time_format: `str`
+        Optional. For `date_time` entities, the string that defines the formatting of the date and time.
     """
 
     def __init__(self, data):

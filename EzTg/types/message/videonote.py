@@ -18,6 +18,8 @@ class VideoNote(TelegramObject):
             Optional. Video thumbnail.
         file_size: `int`
             Optional. File size.
+    thumbnail: `PhotoSize`
+        Optional. Thumbnail. (`thumb` is kept as an alias.)
     """
 
     def __init__(self, data):
