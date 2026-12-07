@@ -48,7 +48,8 @@ class TelegramClient:
     async def send(self, method, **kwargs):
         r"""Send a request to the telegram api.
 
-        Parameters whose value is ``None`` are not sent.
+        Parameters whose value is ``None`` are not sent, and keyboard helper objects
+        (`InlineKeyboard`, `ReplyKeyboardMarkup`) are converted automatically.
 
         Parameters
         ----------
@@ -56,7 +57,11 @@ class TelegramClient:
             The method you want to use.
         \*\*kwargs: `dict`
             The parameters you want to send to the method."""
-        payload = {k: v for k, v in kwargs.items() if v is not None}
+        payload = {
+            # Keyboard helpers (InlineKeyboard, ReplyKeyboardMarkup) are serialised through their `send()`.
+            k: (v.send() if callable(getattr(v, "send", None)) else v)
+            for k, v in kwargs.items() if v is not None
+        }
         async with aiohttp.request("POST",
                                    self.api.format(self.token, method),
                                    json=payload) as response:
