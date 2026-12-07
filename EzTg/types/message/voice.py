@@ -1,4 +1,7 @@
-class Voice:
+from ..base import TelegramObject
+
+
+class Voice(TelegramObject):
     """This object represents a voice note.
 
     Attributes

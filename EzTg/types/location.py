@@ -1,4 +1,7 @@
-class Location:
+from .base import TelegramObject
+
+
+class Location(TelegramObject):
     """Represents a point on the map.
 
     Attributes

@@ -1,7 +1,8 @@
+from ..base import TelegramObject, parse, parse_list
 from .photosize import PhotoSize
 
 
-class Audio:
+class Audio(TelegramObject):
     """Represents an audio file to be treated as music by the Telegram clients.
 
     Attributes
@@ -35,6 +36,9 @@ class Audio:
         self.file_name = data.get("file_name")
         self.mime_type = data.get("mime_type")
         self.file_size = data.get("file_size")
-        self.thumb = data.get("thumb")
-        if self.thumb:
-            self.thumb = PhotoSize(self.thumb)
+        self.thumbnail = parse(data, "thumbnail", PhotoSize) or parse(data, "thumb", PhotoSize)
+
+    @property
+    def thumb(self):
+        """Alias of `thumbnail` (the field was renamed by Telegram in Bot API 6.6)."""
+        return self.thumbnail

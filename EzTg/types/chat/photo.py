@@ -1,4 +1,7 @@
-class ChatPhoto:
+from ..base import TelegramObject
+
+
+class ChatPhoto(TelegramObject):
     """Represents a chat photo.
 
     Attributes

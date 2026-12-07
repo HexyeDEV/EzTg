@@ -1,7 +1,8 @@
-from ..user import User
+from ..base import TelegramObject, parse
+from ..user.user import User
 
 
-class MessageEntity:
+class MessageEntity(TelegramObject):
     """This object represents one special entity in a text message. For example, hashtags, usernames, URLs, etc.
 
     Attributes
@@ -23,9 +24,10 @@ class MessageEntity:
     def __init__(self, data):
         self.type = data["type"]
         self.offset = data["offset"]
+        self.length = data["length"]
         self.url = data.get("url")
-        self.user = data.get("user")
-        if self.user:
-            self.user = User(self.user)
+        self.user = parse(data, "user", User)
         self.language = data.get("language")
         self.custom_emoji_id = data.get("custom_emoji_id")
+        self.unix_time = data.get("unix_time")
+        self.date_time_format = data.get("date_time_format")

@@ -1,6 +1,8 @@
+from ..base import TelegramObject, parse
 from .order_info import OrderInfo
 
-class SuccessfulPayment:
+
+class SuccessfulPayment(TelegramObject):
     """This object contains basic information about a successful payment.
     
     Attributes
@@ -25,9 +27,10 @@ class SuccessfulPayment:
         self.currency = data["currency"]
         self.total_amount = data["total_amount"]
         self.invoice_payload = data["invoice_payload"]
+        self.subscription_expiration_date = data.get("subscription_expiration_date")
+        self.is_recurring = data.get("is_recurring")
+        self.is_first_recurring = data.get("is_first_recurring")
         self.shipping_option_id = data.get("shipping_option_id")
-        self.order_info = data.get("order_info")
-        if self.order_info:
-            self.order_info = OrderInfo(self.order_info)
+        self.order_info = parse(data, "order_info", OrderInfo)
         self.telegram_payment_charge_id = data["telegram_payment_charge_id"]
         self.provider_payment_charge_id = data["provider_payment_charge_id"]

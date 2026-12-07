@@ -1,4 +1,7 @@
-class PhotoSize:
+from ..base import TelegramObject
+
+
+class PhotoSize(TelegramObject):
     """Represents one size of a photo or a file / sticker thumbnail.
 
     Attributes

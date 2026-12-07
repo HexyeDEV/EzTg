@@ -1,7 +1,8 @@
+from ..base import TelegramObject, parse, parse_list
 from .photosize import PhotoSize
 
 
-class VideoNote:
+class VideoNote(TelegramObject):
     """Represents a video message (available in Telegram apps as of v.4.0).
 
     Attributes:
@@ -24,7 +25,10 @@ class VideoNote:
         self.file_unique_id = data["file_unique_id"]
         self.length = data["length"]
         self.duration = data["duration"]
-        self.thumb = data.get("thumb")
-        if self.thumb:
-            self.thumb = PhotoSize(self.thumb)
+        self.thumbnail = parse(data, "thumbnail", PhotoSize) or parse(data, "thumb", PhotoSize)
         self.file_size = data.get("file_size")
+
+    @property
+    def thumb(self):
+        """Alias of `thumbnail` (the field was renamed by Telegram in Bot API 6.6)."""
+        return self.thumbnail

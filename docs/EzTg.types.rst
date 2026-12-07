@@ -14,6 +14,14 @@ Subpackages
 Submodules
 ----------
 
+EzTg.types.base module
+----------------------
+
+.. automodule:: EzTg.types.base
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 EzTg.types.inlinekeyboard module
 --------------------------------
 

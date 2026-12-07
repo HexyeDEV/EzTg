@@ -1,4 +1,7 @@
-class MessageAutoDeleteTimerChanged:
+from ..base import TelegramObject
+
+
+class MessageAutoDeleteTimerChanged(TelegramObject):
     """Represents a service message about a change in auto-delete timer settings.
 
     Attributes

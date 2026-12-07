@@ -1,7 +1,9 @@
+from ..base import TelegramObject, parse, parse_list
 from .photosize import PhotoSize
+from .video_quality import VideoQuality
 
 
-class Video:
+class Video(TelegramObject):
     """Represents a video file.
 
     Attributes
@@ -32,9 +34,15 @@ class Video:
         self.width = data["width"]
         self.height = data["height"]
         self.duration = data["duration"]
-        self.thumb = data.get("thumb")
-        if self.thumb:
-            self.thumb = PhotoSize(self.thumb)
+        self.thumbnail = parse(data, "thumbnail", PhotoSize) or parse(data, "thumb", PhotoSize)
+        self.cover = parse_list(data, "cover", PhotoSize)
+        self.start_timestamp = data.get("start_timestamp")
+        self.qualities = parse_list(data, "qualities", VideoQuality)
         self.file_name = data.get("file_name")
         self.mime_type = data.get("mime_type")
         self.file_size = data.get("file_size")
+
+    @property
+    def thumb(self):
+        """Alias of `thumbnail` (the field was renamed by Telegram in Bot API 6.6)."""
+        return self.thumbnail

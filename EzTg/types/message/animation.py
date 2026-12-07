@@ -1,7 +1,8 @@
+from ..base import TelegramObject, parse, parse_list
 from .photosize import PhotoSize
 
 
-class Animation:
+class Animation(TelegramObject):
     """Represents an animation file (GIF or H.264/MPEG-4 AVC video without sound).
 
     Attributes
@@ -32,9 +33,12 @@ class Animation:
         self.width = data["width"]
         self.height = data["height"]
         self.duration = data["duration"]
-        self.thumb = data.get("thumb")
-        if self.thumb:
-            self.thumb = PhotoSize(self.thumb)
+        self.thumbnail = parse(data, "thumbnail", PhotoSize) or parse(data, "thumb", PhotoSize)
         self.file_name = data.get("file_name")
         self.mime_type = data.get("mime_type")
         self.file_size = data.get("file_size")
+
+    @property
+    def thumb(self):
+        """Alias of `thumbnail` (the field was renamed by Telegram in Bot API 6.6)."""
+        return self.thumbnail

@@ -1,4 +1,7 @@
-class Dice:
+from ..base import TelegramObject
+
+
+class Dice(TelegramObject):
     """This object represents an animated emoji that displays a random value.
 
     Attributes

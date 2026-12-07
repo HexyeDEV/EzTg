@@ -1,8 +1,9 @@
+from ..base import TelegramObject, parse_list
 from .messageentity import MessageEntity
 from .polloption import PollOption
 
 
-class Poll:
+class Poll(TelegramObject):
     """This object contains information about a poll.
 
     Attributes
@@ -38,17 +39,28 @@ class Poll:
     def __init__(self, data):
         self.id = data["id"]
         self.question = data["question"]
-        self.options = [PollOption(option) for option in data["options"]]
+        self.question_entities = parse_list(data, "question_entities", MessageEntity)
+        self.options = parse_list(data, "options", PollOption)
         self.total_voter_count = data["total_voter_count"]
         self.is_closed = data["is_closed"]
         self.is_anonymous = data["is_anonymous"]
         self.type = data["type"]
         self.allows_multiple_answers = data["allows_multiple_answers"]
-        self.correct_option_id = data.get("correct_option_id")
+        self.allows_revoting = data.get("allows_revoting")
+        self.members_only = data.get("members_only")
+        self.country_codes = data.get("country_codes")
+        self.correct_option_ids = data.get("correct_option_ids")
         self.explanation = data.get("explanation")
-        self.explanation_entities = [
-            MessageEntity(entity)
-            for entity in data.get("explanation_entities", [])
-        ]
+        self.explanation_entities = parse_list(data, "explanation_entities", MessageEntity)
+        self.explanation_media = data.get("explanation_media")  # PollMedia, not modelled yet
         self.open_period = data.get("open_period")
         self.close_date = data.get("close_date")
+        self.description = data.get("description")
+        self.description_entities = parse_list(data, "description_entities", MessageEntity)
+        self.media = data.get("media")  # PollMedia, not modelled yet
+
+    @property
+    def correct_option_id(self):
+        """First correct option (kept for backward compatibility with `correct_option_id`)."""
+        ids = self.correct_option_ids
+        return ids[0] if ids else None

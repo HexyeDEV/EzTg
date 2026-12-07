@@ -1,25 +1,26 @@
-from ..chat import Chat
+from ..base import TelegramObject, parse, parse_list
+from ..chat.chat import Chat
+from ..location import Location
 from .animation import Animation
 from .audio import Audio
+from .contact import Contact
+from .dice import Dice
 from .document import Document
+from .game import Game
+from .giveaway import Giveaway, GiveawayWinners
+from .invoice import Invoice
 from .link_preview_options import LinkPreviewOptions
-from ..location import Location
+from .message_origin import MessageOrigin
 from .photosize import PhotoSize
+from .poll import Poll
 from .sticker import Sticker
+from .story import Story
+from .venue import Venue
 from .video import Video
 from .videonote import VideoNote
 from .voice import Voice
-from .contact import Contact
-from .dice import Dice
-from .game import Game
-from .giveaway import Giveaway
-from .invoice import Invoice
-from .message_origin import MessageOrigin
-from .poll import Poll
-from .story import Story
-from .venue import Venue
 
-class ExternalReplyInfo:
+class ExternalReplyInfo(TelegramObject):
     """This object contains information about a message that is being replied to, which may come from another chat or forum topic.
     
     Attributes:
@@ -73,66 +74,27 @@ class ExternalReplyInfo:
     
     def __init__(self, data):
         self.origin = MessageOrigin(data["origin"])
-        self.chat = data.get("chat")
-        if self.chat:
-            self.chat = Chat(self.chat)
+        self.chat = parse(data, "chat", Chat)
         self.message_id = data.get("message_id")
-        self.link_preview_options = data.get("link_preview_options")
-        if self.link_preview_options:
-            self.link_preview_options = LinkPreviewOptions(
-                self.link_preview_options)
-        self.animation = data.get("animation")
-        if self.animation:
-            self.animation = Animation(self.animation)
-        self.audio = data.get("audio")
-        if self.audio:
-            self.audio = Audio(self.audio)
-        self.document = data.get("document")
-        if self.document:
-            self.document = Document(self.document)
-        self.photo = data.get("photo")
-        if self.photo:
-            self.photo = [PhotoSize(photo) for photo in self.photo]
-        self.sticker = data.get("sticker")
-        if self.sticker:
-            self.sticker = Sticker(self.sticker)
-        self.story = data.get("story")
-        if self.story:
-            self.story = Story(self.story)
-        self.video = data.get("video")
-        if self.video:
-            self.video = Video(self.video)
-        self.video_note = data.get("video_note")
-        if self.video_note:
-            self.video_note = VideoNote(self.video_note)
-        self.voice = data.get("voice")
-        if self.voice:
-            self.voice = Voice(self.voice)
+        self.link_preview_options = parse(data, "link_preview_options", LinkPreviewOptions)
+        self.animation = parse(data, "animation", Animation)
+        self.audio = parse(data, "audio", Audio)
+        self.document = parse(data, "document", Document)
+        self.paid_media = data.get("paid_media")  # not modelled yet
+        self.photo = parse_list(data, "photo", PhotoSize)
+        self.sticker = parse(data, "sticker", Sticker)
+        self.story = parse(data, "story", Story)
+        self.video = parse(data, "video", Video)
+        self.video_note = parse(data, "video_note", VideoNote)
+        self.voice = parse(data, "voice", Voice)
         self.has_media_spoiler = data.get("has_media_spoiler")
-        self.contact = data.get("contact")
-        if self.contact:
-            self.contact = Contact(self.contact)
-        self.dice = data.get("dice")
-        if self.dice:
-            self.dice = Dice(self.dice)
-        self.game = data.get("game")
-        if self.game:
-            self.game = Game(self.game)
-        self.giveaway = data.get("giveaway")
-        if self.giveaway:
-            self.giveaway = Giveaway(self.giveaway)
-        self.giveaway_winners = data.get("giveaway_winners")
-        if self.giveaway_winners:
-            self.giveaway_winners = GiveawayWinners(self.giveaway_winners)
-        self.invoice = data.get("invoice")
-        if self.invoice:
-            self.invoice = Invoice(self.invoice)
-        self.location = data.get("location")
-        if self.location:
-            self.location = Location(self.location)
-        self.poll = data.get("poll")
-        if self.poll:
-            self.poll = Poll(self.poll)
-        self.venue = data.get("venue")
-        if self.venue:
-            self.venue = Venue(self.venue)
+        self.checklist = data.get("checklist")  # not modelled yet
+        self.contact = parse(data, "contact", Contact)
+        self.dice = parse(data, "dice", Dice)
+        self.game = parse(data, "game", Game)
+        self.giveaway = parse(data, "giveaway", Giveaway)
+        self.giveaway_winners = parse(data, "giveaway_winners", GiveawayWinners)
+        self.invoice = parse(data, "invoice", Invoice)
+        self.location = parse(data, "location", Location)
+        self.poll = parse(data, "poll", Poll)
+        self.venue = parse(data, "venue", Venue)

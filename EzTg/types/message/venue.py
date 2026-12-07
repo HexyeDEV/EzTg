@@ -1,7 +1,8 @@
+from ..base import TelegramObject
 from ..location import Location
 
 
-class Venue:
+class Venue(TelegramObject):
     """This object represents a venue.
 
     Attributes

@@ -1,4 +1,7 @@
-class Contact:
+from ..base import TelegramObject
+
+
+class Contact(TelegramObject):
     """This object represents a phone contact.
 
     Attributes

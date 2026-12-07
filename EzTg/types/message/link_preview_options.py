@@ -1,4 +1,7 @@
-class LinkPreviewOptions:
+from ..base import TelegramObject
+
+
+class LinkPreviewOptions(TelegramObject):
     """Describes the options used for link preview generation.
     
     Attributes:
@@ -13,7 +16,7 @@ class LinkPreviewOptions:
         Optional. True, if the media in the link preview is suppposed to be enlarged; ignored if the URL isn't explicitly specified or media size change isn't supported for the preview.
     show_above_text: `bool`
         Optional. True, if the link preview must be shown above the message text; otherwise, the link preview will be shown below the message text."""
-    
+
     def __init__(self, data):
         self.is_disabled = data.get("is_disabled")
         self.url = data.get("url")

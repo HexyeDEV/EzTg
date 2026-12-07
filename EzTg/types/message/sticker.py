@@ -1,9 +1,10 @@
+from ..base import TelegramObject, parse
 from .file import File
 from .maskposition import MaskPosition
 from .photosize import PhotoSize
 
 
-class Sticker:
+class Sticker(TelegramObject):
     """This object represents a sticker.
 
     Attributes
@@ -48,17 +49,16 @@ class Sticker:
         self.height = data["height"]
         self.is_animated = data["is_animated"]
         self.is_video = data["is_video"]
-        self.thumbnail = data.get("thumb")
-        if self.thumbnail:
-            self.thumbnail = PhotoSize(self.thumbnail)
+        self.thumbnail = parse(data, "thumbnail", PhotoSize) or parse(data, "thumb", PhotoSize)
         self.emoji = data.get("emoji")
         self.set_name = data.get("set_name")
-        self.premium_animation = data.get("premium_animation")
-        if self.premium_animation:
-            self.premium_animation = File(self.premium_animation)
-        self.mask_position = data.get("mask_position")
-        if self.mask_position:
-            self.mask_position = MaskPosition(self.mask_position)
+        self.premium_animation = parse(data, "premium_animation", File)
+        self.mask_position = parse(data, "mask_position", MaskPosition)
         self.custom_emoji_id = data.get("custom_emoji_id")
         self.needs_repainting = data.get("needs_repainting")
         self.file_size = data.get("file_size")
+
+    @property
+    def thumb(self):
+        """Alias of `thumbnail`."""
+        return self.thumbnail

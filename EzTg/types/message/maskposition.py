@@ -1,4 +1,7 @@
-class MaskPosition:
+from ..base import TelegramObject
+
+
+class MaskPosition(TelegramObject):
     """Represents a point on the mask position of a sticker sent by the bot.
 
     Attributes

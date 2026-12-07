@@ -1,24 +1,33 @@
+from ..base import TelegramObject, parse, parse_list
 from ..chat.chat import Chat
 from ..inlinekeyboard import InlineKeyboard
 from ..location import Location
 from ..user.user import User
 from .animation import Animation
 from .audio import Audio
+from .chat_boost_added import ChatBoostAdded
 from .chat_shared import ChatShared
 from .contact import Contact
 from .dice import Dice
 from .document import Document
 from .external_reply_info import ExternalReplyInfo
+from .forum_topic import (ForumTopicClosed, ForumTopicCreated,
+                          ForumTopicEdited, ForumTopicReopened,
+                          GeneralForumTopicHidden, GeneralForumTopicUnhidden)
 from .game import Game
-from .giveaway import Giveaway
+from .giveaway import (Giveaway, GiveawayCompleted, GiveawayCreated,
+                       GiveawayWinners)
 from .invoice import Invoice
 from .link_preview_options import LinkPreviewOptions
 from .maybe_inaccessible_message import MaybeInaccessibleMessage
 from .message_auto_delete_timer_changed import MessageAutoDeleteTimerChanged
 from .message_origin import MessageOrigin
 from .messageentity import MessageEntity
+from .passport_data import PassportData
 from .photosize import PhotoSize
 from .poll import Poll
+from .proximity_alert_triggered import ProximityAlertTriggered
+from .refunded_payment import RefundedPayment
 from .sticker import Sticker
 from .story import Story
 from .successful_payment import SuccessfulPayment
@@ -26,12 +35,15 @@ from .text_quote import TextQuote
 from .users_shared import UsersShared
 from .venue import Venue
 from .video import Video
+from .video_chat import (VideoChatEnded, VideoChatParticipantsInvited,
+                         VideoChatScheduled, VideoChatStarted)
 from .videonote import VideoNote
 from .voice import Voice
+from .web_app_data import WebAppData
 from .write_access_allowed import WriteAccessAllowed
 
 
-class Message:
+class Message(TelegramObject):
     """Represents a message.
 
     Attributes
@@ -52,7 +64,7 @@ class Message:
         Optional. For forwarded messages, sender of the original message.
     is_topic_message: `bool`
         Optional. True, if message is sent to a forum topic.
-    is_automaitc_forward: `bool`
+    is_automatic_forward: `bool`
         Optional. True, if the message is a channel post that was automatically forwarded to the connected discussion group.
     reply_to_message: `Message`
         Optional. For replies, the original message. Note that the Message object in this field will not contain further reply_to_message fields even if it itself is a reply.
@@ -136,17 +148,17 @@ class Message:
         Optional. Message is an invoice for a payment, information about the invoice. For backward compatibility, when this field is set, the document field will also be set.
     successful_payment: `SuccessfulPayment`
         Optional. Message is a service message about a successful payment, information about the payment. For backward compatibility, when this field is set, the invoice field will also be set.
-    users_shared `UsersShared`
+    users_shared: `UsersShared`
         Optional. Service message: users were shared with the bot.
-    chat_shared `ChatShared`
+    chat_shared: `ChatShared`
         Optional. Service message: a chat was shared with the bot.
-    connected_website `str`
+    connected_website: `str`
         Optional. The domain name of the website on which the user has logged in.
-    write_access_allowed `WriteAccessAllowed`
+    write_access_allowed: `WriteAccessAllowed`
         Optional. Service message: the user allowed the bot to write messages after adding it to the attachment or side menu, launching a Web App from a link, or accepting an explicit request from a Web App sent by the method requestWriteAccess
-    passport_data `PassportData`
+    passport_data: `PassportData`
         Optional. Telegram Passport data
-    proximity_alert_triggered `ProximityAlertTriggered`
+    proximity_alert_triggered: `ProximityAlertTriggered`
         Optional. Service message. A user in the chat triggered another user's proximity alert while sharing Live Location.
     forum_topic_created: `ForumTopicCreated`
         Optional. Service message: forum topic created.
@@ -156,9 +168,9 @@ class Message:
         Optional. Service message: forum topic closed.
     forum_topic_reopened: `ForumTopicReopened`
         Optional. Service message: forum topic reopened.
-    general_forum_topic_hidden `GeneralForumTopicHidden`
+    general_forum_topic_hidden: `GeneralForumTopicHidden`
         Optional. Service message: the 'General' forum topic hidden.
-    general_forum_topic_unhidden `GeneralForumTopicUnhidden`
+    general_forum_topic_unhidden: `GeneralForumTopicUnhidden`
         Optional. Service message: the 'General' forum topic unhidden.
     giveaway_created: `GiveawayCreated`
         Optional. Service message: a scheduled giveaway was created.
@@ -178,186 +190,148 @@ class Message:
         Optional. Service message: new participants invited to a video chat.
     web_app_data: `WebAppData`
         Optional. Service message: data sent by a Web App.
+    has_protected_content: `bool`
+        Optional. True, if the message can't be forwarded.
+    is_from_offline: `bool`
+        Optional. True, if the message was sent by an implicit action, for example, as an away or a greeting business message, or as a scheduled message.
+    business_connection_id: `str`
+        Optional. Unique identifier of the business connection from which the message was received.
+    sender_business_bot: `User`
+        Optional. The bot that actually sent the message on behalf of the business account.
+    sender_boost_count: `int`
+        Optional. If the sender of the message boosted the chat, the number of boosts added by the user.
+    via_bot: `User`
+        Optional. Bot through which the message was sent.
+    reply_to_story: `Story`
+        Optional. For replies to a story, the original story.
+    show_caption_above_media: `bool`
+        Optional. True, if the caption must be shown above the message media.
+    effect_id: `str`
+        Optional. Unique identifier of the message effect added to the message.
+    refunded_payment: `RefundedPayment`
+        Optional. Message is a service message about a refunded payment, information about the payment.
+    boost_added: `ChatBoostAdded`
+        Optional. Service message: user boosted the chat.
+    *others*
+        Newer Bot API fields that have no dedicated class yet (`paid_media`, `checklist`, `gift`, `unique_gift`, `chat_background_set`, `suggested_post_*`, `direct_message_price_changed`, ...) are exposed as the raw `dict` Telegram sent, and are `None` when absent. See `Message._RAW_FIELDS`.
     reply_markup: `InlineKeyboard`
         Optional. Inline keyboard attached to the message. login_url buttons are represented as ordinary url buttons.
     """
 
+    # JSON key -> class, for fields holding a single object.
+    _OBJECT_FIELDS = {
+        "from": User,
+        "sender_chat": Chat,
+        "sender_business_bot": User,
+        "forward_origin": MessageOrigin,
+        "external_reply": ExternalReplyInfo,
+        "quote": TextQuote,
+        "reply_to_story": Story,
+        "via_bot": User,
+        "link_preview_options": LinkPreviewOptions,
+        "animation": Animation,
+        "audio": Audio,
+        "document": Document,
+        "sticker": Sticker,
+        "story": Story,
+        "video": Video,
+        "video_note": VideoNote,
+        "voice": Voice,
+        "contact": Contact,
+        "dice": Dice,
+        "game": Game,
+        "poll": Poll,
+        "venue": Venue,
+        "location": Location,
+        "left_chat_member": User,
+        "message_auto_delete_timer_changed": MessageAutoDeleteTimerChanged,
+        "pinned_message": MaybeInaccessibleMessage,
+        "invoice": Invoice,
+        "successful_payment": SuccessfulPayment,
+        "refunded_payment": RefundedPayment,
+        "users_shared": UsersShared,
+        "chat_shared": ChatShared,
+        "write_access_allowed": WriteAccessAllowed,
+        "passport_data": PassportData,
+        "proximity_alert_triggered": ProximityAlertTriggered,
+        "boost_added": ChatBoostAdded,
+        "forum_topic_created": ForumTopicCreated,
+        "forum_topic_edited": ForumTopicEdited,
+        "forum_topic_closed": ForumTopicClosed,
+        "forum_topic_reopened": ForumTopicReopened,
+        "general_forum_topic_hidden": GeneralForumTopicHidden,
+        "general_forum_topic_unhidden": GeneralForumTopicUnhidden,
+        "giveaway_created": GiveawayCreated,
+        "giveaway": Giveaway,
+        "giveaway_winners": GiveawayWinners,
+        "giveaway_completed": GiveawayCompleted,
+        "video_chat_scheduled": VideoChatScheduled,
+        "video_chat_started": VideoChatStarted,
+        "video_chat_ended": VideoChatEnded,
+        "video_chat_participants_invited": VideoChatParticipantsInvited,
+        "web_app_data": WebAppData,
+        "reply_markup": InlineKeyboard,
+    }
+
+    # JSON key -> class, for fields holding a list of objects.
+    _LIST_FIELDS = {
+        "entities": MessageEntity,
+        "photo": PhotoSize,
+        "caption_entities": MessageEntity,
+        "new_chat_members": User,
+        "new_chat_photo": PhotoSize,
+    }
+
+    # Fields copied as they are (str / int / bool).
+    _PLAIN_FIELDS = (
+        "message_thread_id", "sender_boost_count", "sender_tag", "date",
+        "business_connection_id", "is_topic_message", "is_automatic_forward",
+        "edit_date", "has_protected_content", "is_from_offline",
+        "is_paid_post", "media_group_id", "author_signature",
+        "paid_star_count", "text", "effect_id", "caption",
+        "show_caption_above_media", "has_media_spoiler", "new_chat_title",
+        "delete_chat_photo", "group_chat_created", "supergroup_chat_created",
+        "channel_chat_created", "migrate_to_chat_id", "migrate_from_chat_id",
+        "connected_website",
+    )
+
+    # Newer Bot API fields with no dedicated class yet: kept as raw dicts.
+    _RAW_FIELDS = (
+        "direct_messages_topic", "receiver_user", "suggested_post_info",
+        "rich_message", "live_photo", "paid_media", "widget", "checklist",
+        "chat_owner_left", "chat_owner_changed", "gift", "unique_gift",
+        "gift_upgrade_sent", "chat_background_set", "checklist_tasks_done",
+        "checklist_tasks_added", "direct_message_price_changed",
+        "paid_message_price_changed", "paid_messages_waived",
+        "suggested_post_approved", "suggested_post_approval_failed",
+        "suggested_post_declined", "suggested_post_paid",
+        "suggested_post_refunded",
+    )
+
     def __init__(self, data):
         self.message_id = data["message_id"]
-        self.message_thread_id = data.get("message_thread_id")
-        self.from_ = data.get("from")
-        if self.from_:
-            self.from_ = User(self.from_)
-        self.sender_chat = data.get("sender_chat")
-        if self.sender_chat:
-            self.sender_chat = Chat(self.sender_chat)
-        self.date = data["date"]
         self.chat = Chat(data["chat"])
-        self.forward_origin = data.get("forward_origin")
-        if self.forward_origin:
-            self.forward_origin = MessageOrigin(self.forward_origin)
-        self.is_topic_message = data.get("is_topic_message")
-        self.is_automaitc_forward = data.get("is_automaitc_forward")
-        self.reply_to_message = data.get("reply_to_message")
-        if self.reply_to_message:
-            self.reply_to_message = Message(self.reply_to_message)
-        self.external_reply = data.get("external_reply")
-        if self.external_reply:
-            self.external_reply = ExternalReplyInfo(self.external_reply)
-        self.quote = data.get("quote")
-        if self.quote:
-            self.quote = TextQuote(self.quote)
-        self.edit_date = data.get("edit_date")
-        self.media_group_id = data.get("media_group_id")
-        self.author_signature = data.get("author_signature")
-        self.text = data.get("text")
-        self.entities = data.get("entities")
-        if self.entities:
-            self.entities = [MessageEntity(i) for i in self.entities]
-        self.link_preview_options = data.get("link_preview_options")
-        if self.link_preview_options:
-            self.link_preview_options = LinkPreviewOptions(
-                self.link_preview_options)
-        self.animation = data.get("animation")
-        if self.animation:
-            self.animation = Animation(self.animation)
-        self.audio = data.get("audio")
-        if self.audio:
-            self.audio = Audio(self.audio)
-        self.document = data.get("document")
-        if self.document:
-            self.document = Document(self.document)
-        self.photo = data.get("photo")
-        if self.photo:
-            self.photo = [PhotoSize(i) for i in self.photo]
-        self.sticker = data.get("sticker")
-        if self.sticker:
-            self.sticker = Sticker(self.sticker)
-        self.story = data.get("story")
-        if self.story:
-            self.story = Story(self.story)
-        self.video = data.get("video")
-        if self.video:
-            self.video = Video(self.video)
-        self.video_note = data.get("video_note")
-        if self.video_note:
-            self.video_note = VideoNote(self.video_note)
-        self.voice = data.get("voice")
-        if self.voice:
-            self.voice = Voice(self.voice)
-        self.caption = data.get("caption")
-        self.caption_entities = data.get("caption_entities")
-        if self.caption_entities:
-            self.caption_entities = [
-                MessageEntity(i) for i in self.caption_entities]
-        self.has_media_spoiler = data.get("has_media_spoiler")
-        self.contact = data.get("contact")
-        if self.contact:
-            self.contact = Contact(self.contact)
-        self.dice = data.get("dice")
-        if self.dice:
-            self.dice = Dice(self.dice)
-        self.game = data.get("game")
-        if self.game:
-            self.game = Game(self.game)
-        self.poll = data.get("poll")
-        if self.poll:
-            self.poll = Poll(self.poll)
-        self.venue = data.get("venue")
-        if self.venue:
-            self.venue = Venue(self.venue)
-        self.location = data.get("location")
-        if self.location:
-            self.location = Location(self.location)
-        self.new_chat_members = data.get("new_chat_members")
-        if self.new_chat_members:
-            self.new_chat_members = [User(i) for i in self.new_chat_members]
-        self.left_chat_member = data.get("left_chat_member")
-        if self.left_chat_member:
-            self.left_chat_member = User(self.left_chat_member)
-        self.new_chat_title = data.get("new_chat_title")
-        self.new_chat_photo = data.get("new_chat_photo")
-        if self.new_chat_photo:
-            self.new_chat_photo = [PhotoSize(i) for i in self.new_chat_photo]
-        self.delete_chat_photo = data.get("delete_chat_photo")
-        self.group_chat_created = data.get("group_chat_created")
-        self.supergroup_chat_created = data.get("supergroup_chat_created")
-        self.channel_chat_created = data.get("channel_chat_created")
-        self.message_auto_delete_timer_changed = data.get("message_auto_delete_timer_changed")
-        if self.message_auto_delete_timer_changed:
-            self.message_auto_delete_timer_changed = MessageAutoDeleteTimerChanged(self.message_auto_delete_timer_changed)
-        self.migrate_to_chat_id = data.get("migrate_to_chat_id")
-        self.migrate_from_chat_id = data.get("migrate_from_chat_id")
-        self.pinned_message = data.get("pinned_message")
-        if self.pinned_message:
-            self.pinned_message = MaybeInaccessibleMessage(self.pinned_message)
-        self.invoice = data.get("invoice")
-        if self.invoice:
-            self.invoice = Invoice(self.invoice)
-        self.successful_payment = data.get("successful_payment")
-        if self.successful_payment:
-            self.successful_payment = SuccessfulPayment(self.successful_payment)
-        self.users_shared = data.get("users_shared")
-        if self.users_shared:
-            self.users_shared = UsersShared(self.users_shared)
-        self.chat_shared = data.get("chat_shared")
-        if self.chat_shared:
-            self.chat_shared = ChatShared(self.chat_shared)
-        self.connected_website = data.get("connected_website")
-        self.write_access_allowed = data.get("write_access_allowed")
-        if self.write_access_allowed:
-            self.write_access_allowed = WriteAccessAllowed(self.write_access_allowed)
-        self.passport_data = data.get("passport_data")
-        if self.passport_data:
-            self.passport_data = PassportData(self.passport_data)
-        self.proximity_alert_triggered = data.get("proximity_alert_triggered")
-        if self.proximity_alert_triggered:
-            self.proximity_alert_triggered = ProximityAlertTriggered(self.proximity_alert_triggered)
-        self.forum_topic_created = data.get("forum_topic_created")
-        if self.forum_topic_created:
-            self.forum_topic_created = ForumTopicCreated(self.forum_topic_created)
-        self.forum_topic_edited = data.get("forum_topic_edited")
-        if self.forum_topic_edited:
-            self.forum_topic_edited = ForumTopicEdited(self.forum_topic_edited)
-        self.forum_topic_closed = data.get("forum_topic_closed")
-        if self.forum_topic_closed:
-            self.forum_topic_closed = ForumTopicClosed(self.forum_topic_closed)
-        self.forum_topic_reopened = data.get("forum_topic_reopened")
-        if self.forum_topic_reopened:
-            self.forum_topic_reopened = ForumTopicReopened(self.forum_topic_reopened)
-        self.general_forum_topic_hidden = data.get("general_forum_topic_hidden")
-        if self.general_forum_topic_hidden:
-            self.general_forum_topic_hidden = GeneralForumTopicHidden(self.general_forum_topic_hidden)
-        self.general_forum_topic_unhidden = data.get("general_forum_topic_unhidden")
-        if self.general_forum_topic_unhidden:
-            self.general_forum_topic_unhidden = GeneralForumTopicUnhidden(self.general_forum_topic_unhidden)
-        self.giveaway_created = data.get("giveaway_created")
-        if self.giveaway_created:
-            self.giveaway_created = GiveawayCreated(self.giveaway_created)
-        self.giveaway = data.get("giveaway")
-        if self.giveaway:
-            self.giveaway = Giveaway(self.giveaway)
-        self.giveaway_winners = data.get("giveaway_winners")
-        if self.giveaway_winners:
-            self.giveaway_winners = GiveawayWinners(self.giveaway_winners)
-        self.giveaway_completed = data.get("giveaway_completed")
-        if self.giveaway_completed:
-            self.giveaway_completed = GiveawayCompleted(self.giveaway_completed)
-        self.video_chat_scheduled = data.get("video_chat_scheduled")
-        if self.video_chat_scheduled:
-            self.video_chat_scheduled = VideoChatScheduled(self.video_chat_scheduled)
-        self.video_chat_started = data.get("video_chat_started")
-        if self.video_chat_started:
-            self.video_chat_started = VideoChatStarted(self.video_chat_started)
-        self.video_chat_ended = data.get("video_chat_ended")
-        if self.video_chat_ended:
-            self.video_chat_ended = VideoChatEnded(self.video_chat_ended)
-        self.video_chat_participants_invited = data.get("video_chat_participants_invited")
-        if self.video_chat_participants_invited:
-            self.video_chat_participants_invited = VideoChatParticipantsInvited(self.video_chat_participants_invited)
-        self.web_app_data = data.get("web_app_data")
-        if self.web_app_data:
-            self.web_app_data = WebAppData(self.web_app_data)
-        self.reply_markup = data.get("reply_markup")
-        if self.reply_markup:
-            self.reply_markup = InlineKeyboard(self.reply_markup)
+        for key in self._PLAIN_FIELDS + self._RAW_FIELDS:
+            setattr(self, key, data.get(key))
+        for key, cls in self._OBJECT_FIELDS.items():
+            # `from` is a Python keyword, so it is exposed as `from_`.
+            setattr(self, "from_" if key == "from" else key,
+                    parse(data, key, cls))
+        for key, cls in self._LIST_FIELDS.items():
+            setattr(self, key, parse_list(data, key, cls))
+        self.reply_to_message = parse(data, "reply_to_message", Message)
+
+    @property
+    def is_service_message(self):
+        """True if this message is a service message (members joined, pinned message, ...)."""
+        return any(
+            getattr(self, key) is not None for key in (
+                "new_chat_members", "left_chat_member", "new_chat_title",
+                "new_chat_photo", "delete_chat_photo", "group_chat_created",
+                "supergroup_chat_created", "channel_chat_created",
+                "message_auto_delete_timer_changed", "migrate_to_chat_id",
+                "migrate_from_chat_id", "pinned_message", "forum_topic_created",
+                "forum_topic_edited", "forum_topic_closed",
+                "forum_topic_reopened", "video_chat_started",
+                "video_chat_ended", "video_chat_scheduled",
+                "video_chat_participants_invited"))

@@ -1,9 +1,10 @@
+from ..base import TelegramObject, parse, parse_list
 from .animation import Animation
 from .messageentity import MessageEntity
 from .photosize import PhotoSize
 
 
-class Game:
+class Game(TelegramObject):
     """This object represents a game. Use BotFather to create and edit games, their short names will act as unique identifiers.
 
     Attributes
@@ -25,9 +26,7 @@ class Game:
     def __init__(self, data):
         self.title = data["title"]
         self.description = data["description"]
-        self.photo = [PhotoSize(photo) for photo in data["photo"]]
+        self.photo = parse_list(data, "photo", PhotoSize)
         self.text = data.get("text")
-        self.text_entities = [
-            MessageEntity(entity) for entity in data.get("text_entities", [])
-        ]
-        self.animation = Animation(data.get("animation"))
+        self.text_entities = parse_list(data, "text_entities", MessageEntity)
+        self.animation = parse(data, "animation", Animation)

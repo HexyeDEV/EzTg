@@ -1,7 +1,8 @@
+from ..base import TelegramObject
 from ..location import Location
 
 
-class ChatLocation:
+class ChatLocation(TelegramObject):
     """Represents a location to which a chat is connected.
 
     Attributes

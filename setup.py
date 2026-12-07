@@ -26,7 +26,7 @@ setuptools.setup(
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
-    packages=["EzTg"],
+    packages=setuptools.find_packages(include=["EzTg", "EzTg.*"]),
     python_requires=">=3.6",
     install_requires=["aiohttp", "requests"],
 )

@@ -1,6 +1,8 @@
+from ..base import TelegramObject, parse
 from .shipping_address import ShippingAddress
 
-class OrderInfo:
+
+class OrderInfo(TelegramObject):
     """This object represents information about an order.
     
     Attributes
@@ -19,6 +21,4 @@ class OrderInfo:
         self.name = data.get("name")
         self.phone_number = data.get("phone_number")
         self.email = data.get("email")
-        self.shipping_address = data.get("shipping_address")
-        if self.shipping_address:
-            self.shipping_address = ShippingAddress(self.shipping_address)
+        self.shipping_address = parse(data, "shipping_address", ShippingAddress)
