@@ -6,55 +6,43 @@
 Welcome to EzTg's documentation!
 ================================
 
+EzTg is a small, fully asynchronous wrapper for the `Telegram Bot API <https://core.telegram.org/bots/api>`_.
+It stays close to the official API: parameters and objects have the same names as in the Telegram documentation,
+and anything EzTg has no helper for can be called with :meth:`~EzTg.EzTg.TelegramClient.send`.
+
+.. code-block:: python
+
+   import asyncio
+   from EzTg import TelegramClient
+
+   bot = TelegramClient("TOKEN")
+
+   async def on_message(update):
+       message = update.message
+       if message.text == "/start":
+           await bot.send_message(message.chat.id, "Hello World!")
+
+   asyncio.run(bot.start_polling(on_message))
+
 .. toctree::
    :maxdepth: 2
-   :caption: Contents:
+   :caption: User guide
+
+   installation
+   getting_started
+   updates
+   sending
+   keyboards
+   types
+   errors
+   raw_api
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Reference
 
    modules
-   inlinekeyboard
-
-Quick Start
-===========
-This is a quick start guide to get you started with EzTg.::
-
-   from EzTg import TelegramClient
-   import asyncio
-
-   bot = TelegramClient("TOKEN")
-
-   async def on_message(update):
-      message = update.message
-      if message.text == "/start":
-         await bot.sendMessage(chat_id=message.chat.id, text="Hello World!")
-
-   async def main()
-      await bot.start_polling(on_message)
-
-   if __name__ == "__main__":
-      asyncio.run(main())
-
-How to use the send method
---------------------------
-Here is a little example of using the send method.::
-
-   from EzTg import TelegramClient
-   import asyncio
-
-   bot = TelegramClient("TOKEN")
-
-   async def on_message(update):
-      message = update.message
-      if message.text == "/start":
-         await bot.send("sendMessage", chat_id=message.chat.id, text="Hello World!")
-
-   async def main()
-      await bot.start_polling(on_message)
-
-   if __name__ == "__main__":
-      asyncio.run(main())
-
-Here the send method has been used tho send a message. You can use the send method for any method of the telegram api and can be useful for example if such method is not yet implemented in EzTg.
-
+   changelog
 
 Indices and tables
 ==================

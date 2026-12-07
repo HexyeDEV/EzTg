@@ -1,0 +1,43 @@
+name: Publish to PyPI
+
+# Runs when you publish a GitHub release (tag it vX.Y.Z, matching setup.py).
+on:
+  release:
+    types: [published]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tag must match the version in setup.py
+        run: |
+          VERSION=$(python setup.py --version)
+          if [ "v$VERSION" != "${{ github.event.release.tag_name }}" ] && [ "$VERSION" != "${{ github.event.release.tag_name }}" ]; then
+            echo "Release tag '${{ github.event.release.tag_name }}' != setup.py version '$VERSION'"; exit 1
+          fi
+      - run: pip install build twine
+      - run: python -m build
+      - run: twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/EzTg/
+    permissions:
+      id-token: write # PyPI trusted publishing (no API token needed)
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

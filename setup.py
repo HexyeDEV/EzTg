@@ -4,7 +4,7 @@ long_description = "An api wrapper for telegram easy to use. Coerent according t
 
 setuptools.setup(
     name="EzTg",
-    version="0.2.2",
+    version="0.3.2",
     author="Hexye",
     author_email="dragonsale22@gmail.com",
     description=
@@ -26,7 +26,7 @@ setuptools.setup(
         "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
-    packages=["EzTg"],
+    packages=setuptools.find_packages(include=["EzTg", "EzTg.*"]),
     python_requires=">=3.6",
     install_requires=["aiohttp", "requests"],
 )

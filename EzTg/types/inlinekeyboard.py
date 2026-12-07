@@ -1,8 +1,13 @@
 class InlineKeyboard:
 
-    def __init__(self):
-        """Create a new inline keyboard"""
-        self.keyboard = [[]]
+    def __init__(self, data=None):
+        """Create a new inline keyboard or Represents an inline keyboard that appears right next to the message it belongs to."""
+        if data:
+            # Accept both the raw `InlineKeyboardMarkup` ({"inline_keyboard": [...]}) and a plain list of rows.
+            rows = data.get("inline_keyboard") if isinstance(data, dict) else data
+            self.keyboard = [list(row) for row in rows] or [[]]
+        else:
+            self.keyboard = [[]]
 
     def url(self, text, url):
         """Add a new url button to the keyboard.
